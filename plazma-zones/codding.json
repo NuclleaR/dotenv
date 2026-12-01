@@ -1,0 +1,73 @@
+{
+    "description": "Large center zone with side panels",
+    "id": "{211a1aa9-c3a6-4b4c-a47e-f3c1c0a45e51}",
+    "name": "Coding",
+    "outerGap": 0,
+    "showZoneNumbers": true,
+    "zonePadding": 3,
+    "zones": [
+        {
+            "appearance": {
+                "activeOpacity": 0.5,
+                "borderColor": "#c8ffffff",
+                "borderRadius": 8,
+                "borderWidth": 2,
+                "highlightColor": "#800078d4",
+                "inactiveColor": "#40808080",
+                "inactiveOpacity": 0.3,
+                "useCustomColors": false
+            },
+            "id": "{c4b10005-03f0-486f-aea7-c081a76e4c10}",
+            "name": "Left Panel",
+            "relativeGeometry": {
+                "height": 1,
+                "width": 0.43,
+                "x": 0,
+                "y": 0
+            },
+            "zoneNumber": 1
+        },
+        {
+            "appearance": {
+                "activeOpacity": 0.5,
+                "borderColor": "#c8ffffff",
+                "borderRadius": 8,
+                "borderWidth": 2,
+                "highlightColor": "#800078d4",
+                "inactiveColor": "#40808080",
+                "inactiveOpacity": 0.3,
+                "useCustomColors": false
+            },
+            "id": "{0062594c-c5ea-49a0-aca9-c3ab949714a6}",
+            "name": "Focus",
+            "relativeGeometry": {
+                "height": 1,
+                "width": 0.4,
+                "x": 0.43,
+                "y": 0
+            },
+            "zoneNumber": 2
+        },
+        {
+            "appearance": {
+                "activeOpacity": 0.5,
+                "borderColor": "#c8ffffff",
+                "borderRadius": 8,
+                "borderWidth": 2,
+                "highlightColor": "#800078d4",
+                "inactiveColor": "#40808080",
+                "inactiveOpacity": 0.3,
+                "useCustomColors": false
+            },
+            "id": "{1714bfe1-3aad-4632-b466-f963b9faa479}",
+            "name": "Right Panel",
+            "relativeGeometry": {
+                "height": 1,
+                "width": 0.17,
+                "x": 0.83,
+                "y": 0
+            },
+            "zoneNumber": 3
+        }
+    ]
+}

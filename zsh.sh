@@ -165,6 +165,19 @@ alias vpns='sudo tailscale status'
 export SKIM_DEFAULT_COMMAND="git ls-tree -r --name-only HEAD || rg --files"
 alias skf='sk --preview "bat --color=always --style=numbers {}" --preview-window=right:60%'
 
+# Pick a file with skim (bat preview) and open it in $EDITOR. rg --files, not
+# git ls-tree: new files that are not committed yet show up too.
+# Usage: ske [path...]   - paths narrow the search, like rg's
+ske() {
+    local file
+    file=$(
+        rg --files "$@" | sk \
+            --preview 'bat --color=always --style=numbers {}' \
+            --preview-window=right:60%
+    )
+    [ -n "$file" ] && "${EDITOR:-vi}" "$file"
+}
+
 gco() {
   local branch
   branch=$(

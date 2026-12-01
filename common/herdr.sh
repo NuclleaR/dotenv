@@ -27,6 +27,10 @@ setup_herdr_mods() {
 
     mkdir -p "$target_dir"
 
+    # Herdr refuses an import that resolves outside the mod's folder, so mods
+    # that open micro get their own copy of open-in-micro's micro.js
+    cp "$source_dir/open-in-micro/micro.js" "$source_dir/my-quick-open/micro.js"
+
     for mod_dir in "$source_dir"/*/; do
         mod_dir="${mod_dir%/}"
         name="$(basename "$mod_dir")"
@@ -47,6 +51,7 @@ setup_herdr_mods() {
 
     log_info "Key bindings stay per machine, add to keys.json \"global\":"
     log_info "  \"cmd-shift-e\": \"mod.open:open-in-vscode\""
+    log_info "  \"alt-f\": \"mod.open:my-quick-open\""
 }
 
 # Which hosts open in which browser, for Ctrl+click and the MR panel's ↗ button.
@@ -130,7 +135,44 @@ assemble_my_tabs() {
     cp "$HERDR_HOME/layouts/main.json" "$out/shipped/main-layout.txt"
 }
 
-# Shipped main layout, pointed at my-tabs, with my-prs, my-worktrees, my-just and my-docker as more side
+# Shipped Files panel + an Edit button in its preview header, which opens the
+# shown file in micro. Shares micro.js with the open-in-micro link mod
+assemble_my_files() {
+    local out="$1" version="$2" patch_dir="$COMMON_DIR/../herdr/patches/my-files"
+    local header='text_right().text_size(12)' file generated
+
+    cp -R "$HERDR_HOME/mods/files" "$out"
+    for generated in "${HERDR_GENERATED[@]}"; do
+        rm -f "$out/$generated"
+    done
+
+    if [[ "$(grep -cF "$header" "$out/main.js" || true)" != 1 ]] \
+        || ! grep -F "$header" "$out/main.js" | grep -q ')))$'; then
+        log_error "The shipped files mod no longer has exactly one preview header line to patch"
+        return 1
+    fi
+
+    # The header line ends by closing the path, then the header row: the button
+    # goes into the row, after the path
+    { printf 'import { editButton } from "./edit.js";\n'
+      sed -e "/$header/s|)))\$|)).when(Boolean(this.file), el => el.child(editButton(this.root, this.file, t))))|" \
+          "$out/main.js"
+    } > "$out/main.js.new"
+    mv "$out/main.js.new" "$out/main.js"
+
+    while IFS= read -r file; do
+        sed -e 's|mods/files/|mods/my-files/|g' "$file" > "$file.new"
+        mv "$file.new" "$file"
+    done < <(find "$out" -name '*.js')
+
+    jq --arg version "$version" '.cloned_from = {name: "files", version: $version}' \
+        "$out/mod.json" > "$out/mod.json.new" || return 1
+    mv "$out/mod.json.new" "$out/mod.json"
+
+    cp "$patch_dir/edit.js" "$COMMON_DIR/../herdr/mods/open-in-micro/micro.js" "$out/"
+}
+
+# Shipped main layout, pointed at my-tabs and my-files, with my-prs, my-worktrees, my-just and my-docker as more side
 # panels, and my-prs first in link_handlers: its link.js routes Ctrl+click by my-links.json.
 # open-in-micro follows it and takes Ctrl+click on file paths
 assemble_my_layout() {
@@ -141,6 +183,11 @@ assemble_my_layout() {
         return 1
     fi
 
+    if [[ "$(jq '[.. | objects | select(.mod? == "files")] | length' "$shipped")" != 1 ]]; then
+        log_error "The shipped main layout no longer has exactly one files block"
+        return 1
+    fi
+
     if [[ "$(jq '[.. | objects | select(.id? == "panel-body")] | length' "$shipped")" != 1 ]]; then
         log_error "The shipped main layout no longer has exactly one panel-body stack"
         return 1
@@ -148,6 +195,7 @@ assemble_my_layout() {
 
     jq --arg version "$version" '
         (.. | objects | select(.mod? == "tabs") | .mod) |= "my-tabs"
+        | (.. | objects | select(.mod? == "files") | .mod) |= "my-files"
         | (.. | objects | select(.id? == "panel-body") | .children) += [
             {id: "merge-requests", type: "block", content: {mod: "my-prs"}},
             {id: "worktrees", type: "block", content: {mod: "my-worktrees"}},
@@ -159,20 +207,21 @@ assemble_my_layout() {
     ' "$shipped" > "$out"
 }
 
-install_my_tabs() {
-    local built="$1" target="$HERDR_HOME/mods/my-tabs" exclude=() generated
+# Install a mod built from a shipped one (my-tabs, my-files)
+install_built_mod() {
+    local built="$1" name="$2" target="$HERDR_HOME/mods/$2" exclude=() generated
     for generated in "${HERDR_GENERATED[@]}"; do
         exclude+=(-x "$generated")
     done
 
     if [[ -d "$target" ]] && diff -r "${exclude[@]}" "$built" "$target" >/dev/null; then
-        log_success "Herdr mod my-tabs already up to date"
+        log_success "Herdr mod $name already up to date"
         return 0
     fi
 
-    [[ -e "$target" ]] && herdr_backup "$target" my-tabs
+    [[ -e "$target" ]] && herdr_backup "$target" "$name"
     mv "$built" "$target"
-    log_success "Herdr mod my-tabs rebuilt"
+    log_success "Herdr mod $name rebuilt"
 }
 
 install_my_layout() {
@@ -213,9 +262,9 @@ verify_herdr_applied() {
     return 1
 }
 
-# Rebuild my-tabs and my-layout from what the installed Herdr ships. Nothing is
-# replaced unless the whole build passes, so a breaking update keeps the old pair.
-# Hand edits to the two clones do not survive: they belong in herdr/patches.
+# Rebuild my-tabs, my-files and my-layout from what the installed Herdr ships.
+# Nothing is replaced unless the whole build passes, so a breaking update keeps
+# the old set. Hand edits to the clones do not survive: they belong in herdr/patches.
 build_herdr_layout() {
     local tool version build status=0
 
@@ -232,9 +281,12 @@ build_herdr_layout() {
     build="$(mktemp -d "$HERDR_HOME/.build.XXXXXX")"
 
     if assemble_my_tabs "$build/my-tabs" "$version" \
+        && assemble_my_files "$build/my-files" "$version" \
         && assemble_my_layout "$build/my-layout.json" "$version" \
-        && herdr-app check "$build/my-tabs"; then
-        install_my_tabs "$build/my-tabs"
+        && herdr-app check "$build/my-tabs" \
+        && herdr-app check "$build/my-files"; then
+        install_built_mod "$build/my-tabs" my-tabs
+        install_built_mod "$build/my-files" my-files
         install_my_layout "$build/my-layout.json"
         log_info "Herdr $version, to show the layout: herdr-app do layout.switch --name my-layout"
         verify_herdr_applied || status=1
