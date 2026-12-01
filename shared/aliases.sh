@@ -95,6 +95,11 @@ if command -v zoxide >/dev/null; then
     alias cdi='zi'
 fi
 
+# micro (terminal editor) — guarded, edit shadows /usr/bin/edit from ex-vi-compat
+if command -v micro >/dev/null; then
+    alias edit='micro'
+fi
+
 # cargo-binstall (prebuilt binaries instead of building from source)
 if command -v cargo-binstall >/dev/null; then
     alias cbi='cargo binstall'

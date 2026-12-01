@@ -131,7 +131,8 @@ assemble_my_tabs() {
 }
 
 # Shipped main layout, pointed at my-tabs, with my-prs, my-worktrees, my-just and my-docker as more side
-# panels, and my-prs first in link_handlers: its link.js routes Ctrl+click by my-links.json
+# panels, and my-prs first in link_handlers: its link.js routes Ctrl+click by my-links.json.
+# open-in-micro follows it and takes Ctrl+click on file paths
 assemble_my_layout() {
     local out="$1" version="$2" shipped="$HERDR_HOME/layouts/main.json"
 
@@ -153,7 +154,7 @@ assemble_my_layout() {
             {id: "just", type: "block", content: {mod: "my-just"}},
             {id: "docker", type: "block", content: {mod: "my-docker"}}
           ]
-        | .link_handlers = (["my-prs"] + ((.link_handlers // []) - ["my-prs"]))
+        | .link_handlers = (["my-prs", "open-in-micro"] + ((.link_handlers // []) - ["my-prs", "open-in-micro"]))
         | .cloned_from = {name: "main", version: $version}
     ' "$shipped" > "$out"
 }

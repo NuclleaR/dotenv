@@ -36,6 +36,15 @@ export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
 export RIP_GRAVEYARD=~/.local/share/Trash
 
+# micro for everything that asks for an editor (git commit, crontab -e,
+# sudoedit), and as `edit` in place of /usr/bin/edit from ex-vi-compat.
+# Without micro the tools keep their own default.
+if command -v micro >/dev/null; then
+    export EDITOR=micro
+    export VISUAL=micro
+    alias edit='micro'
+fi
+
 # wl-clipboard shortcut
 alias wlc='wl-copy'
 alias xx='wl-copy'
@@ -188,3 +197,6 @@ skrg() {
 # sudo systemctl stop docker
 # sudo systemctl stop docker.socket
 # systemctl --user stop docker
+
+# Claude Desktop is an AppImage and leaks its env into its terminal, which breaks mise
+[[ $TERM_PROGRAM == claude-desktop ]] && unset APPIMAGE APPDIR OWD ARGV0

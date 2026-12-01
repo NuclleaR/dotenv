@@ -45,7 +45,7 @@ show_help() {
     echo "  $0 -i git                      # Setup Git configuration"
     echo "  $0 -i snapper                  # Install Snapper for BTRFS snapshots"
     echo "  $0 -i grub                     # Setup GRUB with BTRFS support"
-    echo "  $0 -i cli                      # Install CLI tools (bat, eza, zoxide, rip2, dust, skim)"
+    echo "  $0 -i cli                      # Install CLI tools (bat, eza, zoxide, rip2, dust, skim, micro)"
     echo "  $0 -i keyd                     # Install keyd (key remapper)"
     echo "  $0 -i zram                     # Setup Zram compressed swap"
     echo "  $0 -i kwallet                  # Install KWallet (KDE wallet + askpass)"
@@ -763,6 +763,20 @@ install_dust() {
     log_success "dust installed successfully"
 }
 
+# Install micro (terminal editor, opened by Herdr's Ctrl+click on a file path)
+install_micro() {
+    log_info "Installing micro..."
+
+    if command_exists micro; then
+        log_success "micro already installed"
+        log_info "micro version: $(micro --version | head -n1)"
+        return
+    fi
+
+    sudo pacman -S --noconfirm micro
+    log_success "micro installed successfully"
+}
+
 # Install skim (fuzzy finder)
 install_skim() {
     log_info "Installing skim (sk)..."
@@ -978,6 +992,7 @@ install_cli_tools() {
     install_rip2
     install_dust
     install_skim
+    install_micro
 }
 
 # Run the main function

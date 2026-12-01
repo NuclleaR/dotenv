@@ -72,6 +72,7 @@ CLI_PACKAGES=(
     unzip
     du-dust
     keychain    # one ssh-agent per host, shared by every terminal
+    micro       # terminal editor, opened by Herdr's Ctrl+click on a file path
 )
 
 # Rust tools that are not packaged, installed with cargo

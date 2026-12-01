@@ -43,6 +43,14 @@ export RIP_GRAVEYARD=~/.local/share/Trash
 typeset -U path
 [[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
 
+# micro for everything that asks for an editor (git commit, crontab -e,
+# sudoedit). Below the PATH line, so a micro in ~/.local/bin counts too;
+# without micro the tools keep their own default.
+if command -v micro >/dev/null; then
+    export EDITOR=micro
+    export VISUAL=micro
+fi
+
 # keychain keeps one ssh-agent per host, shared by every terminal, so on a
 # remote box the passphrase is asked by the first session after a boot and by
 # none of the ones after it. Interactive shells only — a non-interactive one
