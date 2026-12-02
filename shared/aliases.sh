@@ -113,3 +113,16 @@ alias ...='cd ../..'
 alias ....='cd ../../..'
 
 alias zz="source ~/.zshrc"
+
+# bak <file>…: copy each file to <file>.bak; when that exists, to <file>.1.bak,
+# <file>.2.bak, … (never overwrites a backup)
+bak() {
+    local f dest n
+    for f in "$@"; do
+        dest="$f.bak" n=0
+        while [[ -e "$dest" ]]; do
+            dest="$f.$((++n)).bak"
+        done
+        command cp -n -- "$f" "$dest" && print "$f → $dest"
+    done
+}
