@@ -99,3 +99,6 @@ alias gunwip='git log -n 1 --format="%s" | grep -q "^WIP:" && git reset HEAD~1'
 alias gclean='git clean -fd'
 alias gtag='git tag'
 alias gshow='git show'
+
+# Ukrainian-layout retry ("пше іе" -> "git st"); after mise, whose handler it wraps
+source "${${(%):-%x}:A:h}/../shared/layout-fix.sh"
