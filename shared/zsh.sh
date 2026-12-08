@@ -110,7 +110,7 @@ command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 command -v mise >/dev/null && eval "$(mise activate zsh)"
 
 # Ukrainian-layout retry ("пше іе" -> "git st"); after mise, whose handler it wraps
-[[ -f "$SHARED_DIR/layout-fix.sh" ]] && source "$SHARED_DIR/layout-fix.sh"
+[[ -f "$SHARED_DIR/ua-2-en.sh" ]] && source "$SHARED_DIR/ua-2-en.sh"
 
 # Zsh plugins (installed by the per-distro setup script into ~/.zsh)
 [[ -f "$HOME/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] &&

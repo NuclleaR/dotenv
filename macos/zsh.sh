@@ -101,4 +101,4 @@ alias gtag='git tag'
 alias gshow='git show'
 
 # Ukrainian-layout retry ("пше іе" -> "git st"); after mise, whose handler it wraps
-source "${${(%):-%x}:A:h}/../shared/layout-fix.sh"
+source "${${(%):-%x}:A:h}/../shared/ua-2-en.sh"

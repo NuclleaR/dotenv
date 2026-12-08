@@ -69,7 +69,7 @@ RUNTIME_FILES=(
     shared/zsh.sh
     shared/aliases.sh
     shared/skim.sh
-    shared/layout-fix.sh
+    shared/ua-2-en.sh
     shared/starship.toml
     fedora/aliases.sh
 )
