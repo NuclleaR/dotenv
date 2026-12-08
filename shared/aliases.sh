@@ -100,6 +100,31 @@ if command -v micro >/dev/null; then
     alias edit='micro'
 fi
 
+# v = bat (view), e = micro (edit). One-letter names are easy to collide with,
+# so they are set only when nothing else answers to the name. Checked on every
+# start: a binary that a later release ships as `e` or `v` gets reported, and
+# the real command wins.
+() {
+    local name tool
+    for name tool in v bat e micro; do
+        # our own alias from an earlier load (zz) must not count as a conflict
+        [[ ${aliases[$name]-} == "$tool" ]] && unalias "$name"
+        if [[ -n ${aliases[$name]-} ]]; then
+            print -u2 "dotenv: alias $name not set: it is already an alias for '${aliases[$name]}'"
+        elif (( $+functions[$name] )); then
+            print -u2 "dotenv: alias $name not set: a shell function '$name' exists"
+        elif (( $+builtins[$name] || ${reswords[(Ie)$name]} )); then
+            print -u2 "dotenv: alias $name not set: '$name' is a zsh builtin or reserved word"
+        elif whence -p "$name" >/dev/null; then
+            print -u2 "dotenv: alias $name not set: '$name' is a command at $(whence -p "$name")"
+        elif ! whence -p "$tool" >/dev/null; then
+            print -u2 "dotenv: alias $name not set: $tool is not installed"
+        else
+            alias "$name=$tool"
+        fi
+    done
+}
+
 # cargo-binstall (prebuilt binaries instead of building from source)
 if command -v cargo-binstall >/dev/null; then
     alias cbi='cargo binstall'

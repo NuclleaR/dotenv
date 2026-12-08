@@ -164,7 +164,7 @@ Standalone helpers: `./common/ssh.sh`, `./common/gpg.sh`, `./arch/drivers.sh`, `
 
 `~/.zshrc` is generated and contains nothing but a `source` of `shared/zsh.sh`, which sets up completion, history, key bindings, then sources its siblings and initialises the tools:
 
-- `aliases.sh` — eza, zoxide and tailscale aliases, each guarded by `command -v`, so a missing tool never breaks `ls`, `tree` or `cd`;
+- `aliases.sh` — eza, zoxide and tailscale aliases, each guarded by `command -v`, so a missing tool never breaks `ls`, `tree` or `cd`; `v` (bat) and `e` (micro) are checked on every start and skipped with a warning when the name is already taken by an alias, function, builtin or command, or the tool is missing;
 - `skim.sh` — skim key bindings plus the `skf`, `gco` and `skrg` fuzzy finders;
 - starship prompt, zoxide, `~/.cargo/env`;
 - the zsh plugins from `~/.zsh/`, with `zsh-syntax-highlighting` last (it hooks into ZLE and must register after everything else).
