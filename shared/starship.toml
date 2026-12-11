@@ -1,11 +1,12 @@
 #
-# zephyr.toml - Zephyr theme, 2-line version (no right prompt)
+# zephyr.toml - Zephyr theme, 2-line version, clock in the right prompt
 #
 add_newline = false
 
 # Line 1: info, Line 2: prompt character
 format = """
 $directory\
+$package\
 $c\
 $haskell\
 $java\
@@ -14,14 +15,19 @@ $nodejs\
 $python\
 $rust\
 $git_branch\
-${custom.git_status_dirty}\
+$git_state\
+${custom.git_changes}\
 $git_status\
+$jobs\
 $status\
 $cmd_duration
 $os\
 $username\
 $hostname\
+$sudo\
 $character"""
+
+right_format = "$time"
 
 palette = "tokyo_night"
 
@@ -111,37 +117,69 @@ fish_style_pwd_dir_length = 0
 truncate_to_repo = false
 
 [git_branch]
-format = '[ $branch]($style)'
+format = '[󰘬 $branch]($style)'
 style = 'yellow'
 
 [git_status]
-style = "cyan"
-format = " [$all_status$ahead_behind ]($style)"
-ahead = '[⬆${count}](bold purple) '
-behind = '[⬇${count}](bold purple) '
-staged = '[✚${count}](green) '
-deleted = '[✖${count}](red) '
-renamed = '[➜${count}](purple) '
-stashed = '[≡${count}](cyan) '
-untracked = '[${count}](white) '
-modified = '[✱${count}](blue) '
-conflicted = '[═${count}](yellow) '
-diverged = '⇕ '
+# Uncommitted changes are summed up by custom.git_changes; this module only
+# shows what the working tree does not: push/pull, stash and conflicts.
+format = '$ahead_behind$stashed$conflicted'
+ahead = ' [↑${count}](purple)'
+behind = ' [↓${count}](purple)'
+diverged = ' [↑${ahead_count}↓${behind_count}](purple)'
+stashed = ' [󰌨 ${count}](cyan)'
+conflicted = ' [═${count}](red)'
 up_to_date = ''
 
-[custom.git_status_dirty]
-when = 'test -n "$(git status --porcelain 2>/dev/null)"'
-symbol = ""
-style = "white"
-format = "[$symbol]($style)"
+# Total number of uncommitted entries (modified, staged, deleted, untracked),
+# as one figure: ±14. Prints nothing in a clean tree, so the module vanishes.
+[custom.git_changes]
+command = 'git status --porcelain 2>/dev/null | awk "END { if (NR) print NR }"'
+when = true
+require_repo = true
 shell = ["sh"]
+style = "yellow"
+format = '( [±$output]($style))'
 
 [cmd_duration]
 format = ' [$duration]($style)'
 
+[package]
+symbol = "󰏗 "
+style = "purple"
+format = '[$symbol$version ]($style)'
+
+[git_state]
+style = "bold yellow"
+format = ' [$state( $progress_current/$progress_total)]($style)'
+
+[jobs]
+symbol = "✦"
+style = "purple"
+format = ' [$symbol$number]($style)'
+number_threshold = 1
+
 [status]
 disabled = false
-symbol = ' ✘'
+symbol = '✘'
+format = ' [$symbol $status( $signal_name)]($style)'
+pipestatus = true
+pipestatus_format = ' [$symbol \[$pipestatus\]]($style)'
+pipestatus_segment_format = '$status'
+pipestatus_separator = '|'
+style = "red"
+
+[sudo]
+disabled = false
+symbol = "󰌾"
+style = "yellow"
+format = ' [$symbol]($style)'
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "white"
+format = '[$time]($style)'
 
 [os]
 disabled = false
