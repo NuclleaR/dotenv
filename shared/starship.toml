@@ -11,7 +11,7 @@ ${custom.android_version}\
 $c\
 $haskell\
 $java\
-$kotlin\
+${custom.kotlin_version}\
 $nodejs\
 $python\
 $rust\
@@ -91,10 +91,17 @@ symbol = " "
 style = "red"
 format = '[$symbol($version) ]($style)'
 
-[kotlin]
-symbol = ""
+# The kotlin module asks an installed `kotlin` compiler for its version. Gradle
+# projects (Android included) bring Kotlin through the Gradle plugin and have
+# no compiler on PATH, so read the version the project builds with from its
+# version catalog instead: from the project root or from a module directory.
+[custom.kotlin_version]
+detect_folders = ["gradle"]
+detect_files = ["build.gradle.kts", "build.gradle"]
+command = '''sed -n -E 's/^kotlin[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' gradle/libs.versions.toml ../gradle/libs.versions.toml 2>/dev/null | head -n 1'''
+shell = ["sh"]
 style = "cyan"
-format = '[$symbol( $version) ]($style)'
+format = '([ $output ]($style))'
 
 [golang]
 symbol = ""
